@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bhavani Hospital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+        .gradient-bg { background: linear-gradient(135deg, #ff6b6b, #4ecdc4); }
+        .hero-bg {
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') no-repeat center/cover;
+        }
+
+        /* Animation Classes */
+        .slide-down {
+            animation: slideDown 2s ease-out forwards;
+            transform: translateY(-100%);
+            opacity: 0;
+        }
+        .slide-up {
+            animation: slideUp 2s ease-out forwards;
+            transform: translateY(100%);
+            opacity: 0;
+        }
+        @keyframes slideDown {
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes slideUp {
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Appointment Section */
+        #appointment {
+            background: linear-gradient(145deg, #e6f0fa, #f0e6fa);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            padding: clamp(2rem, 8vw, 4rem);
+            margin: clamp(1rem, 5vw, 2rem);
+            position: relative;
+            overflow: hidden;
+        }
+        #appointment::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.15), transparent 60%);
+            z-index: 0;
+        }
+        #appointment h2 {
+            color: #1e3a8a;
+            text-shadow: 0 2px 6px rgba(30, 58, 138, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Form Styling */
+        #appointment-form {
+            position: relative;
+            z-index: 10 !important;
+            background: #ffffff !important;
+            color: #000000 !important;
+            border-radius: 15px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        #appointment-form:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        .form-group { margin-bottom: 1.8rem; }
+        .form-group label {
+            display: block;
+            font-size: 0.95rem;
+            color: #1f2937;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            border: 2px solid #d1d5db;
+            border-radius: 12px;
+            padding: 0.9rem 1.2rem;
+            font-size: 1rem;
+            width: 100%;
+            background: #ffffff;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 12px rgba(96, 165, 250, 0.4);
+            outline: none;
+        }
+        .phone-input-container {
+            display: flex;
+            align-items: center;
+            border: 2px solid #d1d5db;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        .phone-input-container:focus-within {
+            border-color: #60a5fa;
+            box-shadow: 0 0 12px rgba(96, 165, 250, 0.4);
+        }
+        .phone-input-container .country-code {
+            padding: 0.9rem 1.2rem;
+            background: #f3f4f6;
+            border-right: 2px solid #d1d5db;
+            border-radius: 12px 0 0 12px;
+            font-size: 1rem;
+            color: #1f2937;
+        }
+        .phone-input-container input {
+            border: none;
+            flex: 1;
+            padding: 0.9rem 1.2rem;
+            border-radius: 0 12px 12px 0;
+        }
+        .phone-input-container input:focus { box-shadow: none; }
+        #appointment-form button {
+            background: linear-gradient(135deg, #3b82f6, #9333ea);
+            padding: 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        #appointment-form button:hover {
+            background: linear-gradient(135deg, #9333ea, #3b82f6);
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Receipt Display */
+        .receipt-display {
+            background: #1e3a8a;
+            color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+            animation: fadeIn 0.5s ease;
+            max-width: 400px;
+            margin: 2rem auto;
+            display: none;
+            z-index: 20;
+            position: relative;
+        }
+        .receipt-display.active { display: block; }
+        .receipt-item { margin-bottom: 0.5rem; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Modal Styling */
+        #doctor-modal .bg-white {
+            width: 90%;
+            max-width: 600px;
+            padding: 2rem;
+        }
+        #doctor-modal ul {
+            margin-left: 1.5rem;
+            list-style-type: disc;
+        }
+        #doctor-modal h2 {
+            margin-bottom: 0.5rem;
+        }
+        #doctor-modal p.italic {
+            margin-bottom: 1rem;
+        }
+
+        /* Updated Backgrounds for About and Specialties */
+        #about {
+            background: linear-gradient(145deg, #e6e6fa, #f5f0e6);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            padding: clamp(2rem, 8vw, 4rem);
+            margin: clamp(1rem, 5vw, 2rem);
+            position: relative;
+            overflow: hidden;
+        }
+        #about::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(147, 112, 219, 0.15), transparent 60%);
+            z-index: 0;
+        }
+        #about h2 {
+            color: #4a2c6f;
+            text-shadow: 0 2px 6px rgba(74, 44, 111, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+        #specialties {
+            background: linear-gradient(to right, #fce7f3, #fee2e2);
+        }
+        #doctors {
+            background: linear-gradient(to right, #f0fff0, #d1f2ee);
+        }
+        #testimonials {
+            background: linear-gradient(145deg, #e6f0fa, #ffffff);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            padding: clamp(2rem, 8vw, 4rem);
+            margin: clamp(1rem, 5vw, 2rem);
+            position: relative;
+            overflow: hidden;
+        }
+        #testimonials::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.15), transparent 60%);
+            z-index: 0;
+        }
+        #testimonials h2 {
+            color: #1e3a8a;
+            text-shadow: 0 2px 6px rgba(30, 58, 138, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+        #gallery {
+            background: linear-gradient(145deg, #fce7f3, #fee2e2);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            padding: clamp(2rem, 8vw, 4rem);
+            margin: clamp(1rem, 5vw, 2rem);
+            position: relative;
+            overflow: hidden;
+        }
+        #gallery::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(252, 165, 165, 0.15), transparent 60%);
+            z-index: 0;
+        }
+        #gallery h2 {
+            color: #9b2c2c;
+            text-shadow: 0 2px 6px rgba(155, 44, 44, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Footer Styling */
+        footer {
+            background: linear-gradient(135deg, #1e3a8a, #2a5298);
+            color: #000000;
+            padding: 2rem 0;
+            text-align: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 120px;
+        }
+        .footer-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+        .footer-rights {
+            color: #b0bec5;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: auto;
+        }
+        .footer-links .link-row {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+        }
+        .footer-links a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: normal;
+        }
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Gallery Grid Styling */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            padding: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 5px;
+            transition: transform 0.3s ease;
+        }
+        .gallery-item img:hover {
+            transform: scale(1.05);
+        }
+
+        /* Testimonial Card Styling */
+        .testimonial-card {
+            background: #ffffff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin: 1rem;
+            max-width: 300px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            display: inline-block;
+        }
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+        }
+        .testimonial-card p {
+            font-style: italic;
+            margin-bottom: 1rem;
+            color: #1e3a8a;
+        }
+        .testimonial-card .author {
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+
+        /* About Section Layout */
+        .about-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        .about-text {
+            flex: 2;
+            min-width: 60%;
+        }
+        .highlight-box {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            transition: transform 0.3s ease;
+            width: 100%;
+        }
+        .highlight-box:hover {
+            transform: translateY(-5px);
+            background: #e5e7eb;
+        }
+        .inline-star {
+            color: #FFD700;
+            margin-right: 0.5rem;
+            display: inline;
+        }
+        .straight-align {
+            text-align: left;
+            margin-left: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            #appointment { padding: 1.5rem; margin: 1rem; }
+            #appointment-form { padding: 1.5rem; }
+            .form-group label { font-size: 0.85rem; }
+            .form-group input, .form-group select, .form-group textarea { font-size: 0.9rem; padding: 0.7rem 1rem; }
+            .receipt-display { max-width: 100%; padding: 1rem; }
+            #doctor-modal .bg-white { width: 95%; padding: 1.5rem; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .gallery-item img { height: 120px; }
+            .testimonial-card { margin: 0.5rem; padding: 1rem; max-width: 100%; }
+            .about-container { flex-direction: column; }
+            .highlight-box { margin-left: 0; margin-top: 2rem; }
+            footer { padding: 1rem 0; min-height: auto; }
+            .footer-content { gap: 0.5rem; }
+            .footer-links { flex-direction: column; }
+            .footer-links .link-row { flex-direction: column; gap: 0.5rem; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+    <header class="gradient-bg text-white py-4 px-6 flex justify-between items-center sticky top-0 z-50 shadow-lg slide-down" id="navHeader">
+        <div class="logo flex items-center text-xl font-bold">
+            <img src="https://via.placeholder.com/50" alt="Bhavani Hospital Logo" class="w-12 h-12 rounded-full mr-2">
+            Bhavani Hospital
+        </div>
+        <nav class="hidden md:flex space-x-4">
+            <a href="#home" class="hover:text-yellow-300 transition">Home</a>
+            <a href="#about" class="hover:text-yellow-300 transition">About</a>
+            <a href="#specialties" class="hover:text-yellow-300 transition">Specialties</a>
+            <a href="#doctors" class="hover:text-yellow-300 transition">Doctors</a>
+            <a href="#appointment" class="hover:text-yellow-300 transition">Appointment</a>
+            <a href="#testimonials" class="hover:text-yellow-300 transition">Testimonials</a>
+            <a href="#gallery" class="hover:text-yellow-300 transition">Gallery</a>
+            <a href="doctor-panel.html" target="_blank" class="hover:text-yellow-300 transition">Doctor Login</a>
+        </nav>
+        <div class="hamburger md:hidden text-2xl cursor-pointer">☰</div>
+    </header>
+
+    <section id="home" class="hero-bg py-24 text-center text-white slide-up" id="homeSection">
+        <h1 class="text-4xl md:text-6xl font-bold mb-4">Welcome to Bhavani Hospital</h1>
+        <p class="text-lg md:text-xl mb-6">Your trusted partner in women’s health and wellness</p>
+        <a href="#appointment" class="bg-yellow-300 text-blue-600 px-6 py-3 rounded-full font-semibold hover:bg-yellow-400 transition">Book Appointment</a>
+        <br><br>
+        <a href="doctor-panel.html" target="_blank" class="bg-yellow-300 text-blue-600 px-6 py-3 rounded-full font-semibold hover:bg-yellow-400 transition">Doctor Login</a>
+    </section>
+
+    <section id="about" class="py-16 text-center">
+        <h2 class="text-3xl font-bold mb-8">About Bhavani Hospital</h2>
+        <div class="about-container">
+            <div class="about-text">
+                <div class="max-w-4xl mx-auto px-4">
+                    <p class="text-lg mb-4">Bhavani Hospital is a premier healthcare facility dedicated to women’s health, gynecology, and fertility treatments. Located in Hyderabad and Karimnagar, we provide compassionate, patient-centered care using state-of-the-art technology.</p>
+                    <p class="text-lg">Our mission is to empower women through exceptional medical care, from high-risk pregnancy management to advanced fertility solutions. With a team of expert doctors, we strive to ensure comfort, trust, and excellence in every patient interaction.</p>
+                    <br>
+                    <p class="text-lg">We believe in nurturing the trust of our patients through transparency, professionalism, and a commitment to excellence.With a focus on innovation, education, and community health, Bhavani Hospital continues to stand as a pillar of quality healthcare.</p>
+                </div>
+            </div>
+            <div>
+                <div class="highlight-box">
+                    <h3 class="text-xl font-semibold mb-4 text-purple-800">Accreditations & Awards</h3>
+                    <div class="straight-align">
+                        <p><span class="inline-star">★</span> JCI Certified</p>
+                        <p><span class="inline-star">★</span> NABH Accredited</p>
+                        <p><span class="inline-star">★</span> Best Hospital Award 2023</p>
+                    </div>
+                </div>
+                <div class="highlight-box">
+                    <h3 class="text-xl font-semibold mb-4 text-purple-800">Milestones</h3>
+                    <p class="text-lg" style="font-weight: 300;">50K+ Recovered Patients</p>
+                    <p class="text-lg" style="font-weight: 300;">20+ Years of Experience</p>
+                    <p class="text-lg" style="font-weight: 300;">1M+ Trusted Families</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="specialties" class="py-16 text-center">
+        <h2 class="text-3xl font-bold mb-8">Our Specialties</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto px-4">
+            <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition">
+                <h3 class="text-xl font-semibold mb-2">🌸 Fertility Treatments</h3>
+                <p>Advanced procedures for PCOD, endometriosis, and tubal recanalisation.</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition">
+                <h3 class="text-xl font-semibold mb-2">🤰 Obstetrics</h3>
+                <p>Comprehensive care for high-risk pregnancies and complex deliveries.</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition">
+                <h3 class="text-xl font-semibold mb-2">🌼 Gynecology</h3>
+                <p>Routine and advanced gynecological surgeries, including laparoscopy.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="doctors" class="py-16 text-center">
+        <h2 class="text-3xl font-bold mb-8">Our Expert Doctors</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto px-4">
+            <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition">
+                <img src="anjalidoctor.jpg" alt="Dr. Anjali Sharma" class="w-32 h-32 rounded-full mx-auto mb-4">
+                <h3 class="text-xl font-semibold">Dr. Anjali Sharma, MS (OBG)</h3>
+                <p><strong>Obstetrician & Gynecologist</strong></p>
+                <p>Specializing in obstetrics, gynecology, and laparoscopic surgery.</p>
+                <div class="flex justify-center space-x-4 mt-4">
+                    <a href="#appointment" class="bg-blue-600 text-white px-4 py-2 rounded-full font-semibold hover:bg-blue-700 transition" data-doctor-id="anjali">Book Appointment</a>
+                    <a href="#" onclick="openDoctorModal('anjali')" class="bg-blue-600 text-white px-4 py-2 rounded-full font-semibold hover:bg-blue-700 transition">More Details</a>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition">
+                <img src="meeradoctor.jpg" alt="Dr. Meera Patel" class="w-32 h-32 rounded-full mx-auto mb-4">
+                <h3 class="text-xl font-semibold">Dr. Meera Patel, MS (OBG), FICOG</h3>
+                <p><strong>Obstetrician & Gynecologist</strong></p>
+                <p>Expert in infertility treatments and cosmetic gynecology.</p>
+                <div class="flex justify-center space-x-4 mt-4">
+                    <a href="#appointment" class="bg-blue-600 text-white px-4 py-2 rounded-full font-semibold hover:bg-blue-700 transition" data-doctor-id="meera">Book Appointment</a>
+                    <a href="#" onclick="openDoctorModal('meera')" class="bg-blue-600 text-white px-4 py-2 rounded-full font-semibold hover:bg-blue-700 transition">More Details</a>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition">
+                <img src="vikramdoctor.jpg" alt="Dr. Vikram Rao" class="w-32 h-32 rounded-full mx-auto mb-4">
+                <h3 class="text-xl font-semibold">Dr. Vikram Rao, MD (OBG)</h3>
+                <p><strong>Obstetrician & Gynecologist</strong></p>
+                <p>Specializing in high-risk pregnancies and minimally invasive surgery.</p>
+                <div class="flex justify-center space-x-4 mt-4">
+                    <a href="#appointment" class="bg-blue-600 text-white px-4 py-2 rounded-full font-semibold hover:bg-blue-700 transition" data-doctor-id="vikram">Book Appointment</a>
+                    <a href="#" onclick="openDoctorModal('vikram')" class="bg-blue-600 text-white px-4 py-2 rounded-full font-semibold hover:bg-blue-700 transition">More Details</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="appointment" class="py-16 text-center">
+        <h2 class="text-3xl font-bold mb-8">Book an Appointment</h2>
+        <form id="appointment-form" class="max-w-lg mx-auto space-y-6" action="https://script.google.com/macros/s/AKfycbxsY-DT9WyVYYivcZwfMmVNJqZCTbq2uDne75HhihRJnq2DOg9Q2a8UN1qjsxP69tH8/exec" method="post">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" name="age" min="0" max="120" placeholder="Enter your age" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <div class="phone-input-container">
+                    <span class="country-code">+91</span>
+                    <input type="tel" id="phone" name="phone" pattern="[6-9]{1}[0-9]{9}" maxlength="10" title="Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9." required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="doctor">Preferred Doctor</label>
+                <select id="doctor" name="doctor" required>
+                    <option value="">Select a Doctor</option>
+                    <option value="anjali">Dr. Anjali Sharma (Obstetrician & Gynecologist)</option>
+                    <option value="meera">Dr. Meera Patel (Obstetrician & Gynecologist)</option>
+                    <option value="vikram">Dr. Vikram Rao (Obstetrician & Gynecologist)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="date">Appointment Date</label>
+                <input type="date" id="date" name="date" required>
+            </div>
+            <div class="form-group">
+                <label for="slot">Slot Timings</label>
+                <select id="slot" name="slot" required>
+                    <option value="">Select a Time Slot</option>
+                    <option value="9:00-10:00 AM">9:00-10:00 AM</option>
+                    <option value="10:00-11:00 AM">10:00-11:00 AM</option>
+                    <option value="11:00-12:00 PM">11:00-12:00 PM</option>
+                    <option value="5:00-6:00 PM">5:00-6:00 PM</option>
+                </select>
+            </div>
+            <button type="submit">Book Appointment</button>
+        </form>
+
+        <div id="receipt" class="receipt-display">
+            <h3 class="text-xl font-bold mb-4">Appointment Receipt</h3>
+            <div class="receipt-item"><strong>Receipt No:</strong> <span id="receipt-number"></span></div>
+            <div class="receipt-item"><strong>Token No:</strong> <span id="receipt-token"></span></div>
+            <div class="receipt-item"><strong>Name:</strong> <span id="receipt-name"></span></div>
+            <div class="receipt-item"><strong>Age:</strong> <span id="receipt-age"></span></div>
+            <div class="receipt-item"><strong>Email:</strong> <span id="receipt-email"></span></div>
+            <div class="receipt-item"><strong>Phone:</strong> <span id="receipt-phone"></span></div>
+            <div class="receipt-item"><strong>Doctor:</strong> <span id="receipt-doctor"></span></div>
+            <div class="receipt-item"><strong>Date:</strong> <span id="receipt-date"></span></div>
+            <div class="receipt-item"><strong>Slot:</strong> <span id="receipt-slot"></span></div>
+            <button onclick="downloadReceipt()" class="mt-4 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full font-semibold">Download Receipt</button>
+        </div>
+    </section>
+
+    <section id="testimonials" class="py-16 text-center">
+        <h2 class="text-3xl font-bold mb-8">What Our Patients Say</h2>
+        <div class="flex flex-wrap justify-center">
+            <div class="testimonial-card">
+                <p>"The care I received at Bhavani Hospital was exceptional. Dr. Anjali is a lifesaver!"</p>
+                <span class="author">— Priya S.</span>
+            </div>
+            <div class="testimonial-card">
+                <p>"Highly professional team. My fertility treatment was a success thanks to Dr. Meera."</p>
+                <span class="author">— Kavita R.</span>
+            </div>
+            <div class="testimonial-card">
+                <p>"Dr. Vikram’s expertise made my high-risk pregnancy journey smooth."</p>
+                <span class="author">— Sneha K.</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery" class="py-16 text-center">
+        <h2 class="text-3xl font-bold mb-8">Gallery</h2>
+        <div class="gallery-grid">
+            <div class="gallery-item"><img src="hospitalward.jpg" alt="Hospital Ward"></div>
+            <div class="gallery-item"><img src="operationroom.jpg" alt="Operation Room"></div>
+            <div class="gallery-item"><img src="receptionarea.jpg" alt="Reception Area"></div>
+            <div class="gallery-item"><img src="patientroom.jpg" alt="Patient Room"></div>
+            <div class="gallery-item"><img src="medicalequipment.jpg" alt="Medical Equipment"></div>
+            <div class="gallery-item"><img src="fertilityconsultation.jpg" alt="Fertility Consultation"></div>
+            <div class="gallery-item"><img src="postpartumcare.jpg" alt="Postpartum Care"></div>
+            <div class="gallery-item"><img src="laproscopicsurgey.jpg" alt="Laparoscopic Surgery"></div>
+        </div>
+    </section>
+
+    <!-- Doctor Modals -->
+    <div id="doctor-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div class="bg-white rounded-lg shadow-lg p-6 max-w-lg relative">
+        <button onclick="closeDoctorModal()" class="absolute top-2 right-2 text-gray-500 hover:text-black">✖</button>
+        <div id="doctor-content"></div>
+      </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p class="footer-rights">&copy; 2025 Bhavani Hospital. All rights reserved.</p>
+            <div class="footer-links">
+                <div class="link-row">
+                    <a href="#about">About Us</a>
+                    <a href="#specialties">Services</a>
+                    <a href="#appointment">Contact</a>
+                </div>
+                <div class="link-row">
+                    <a href="https://facebook.com" target="_blank">Facebook</a>
+                    <a href="https://twitter.com" target="_blank">Twitter</a>
+                    <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        // Trigger animation on page load
+        window.addEventListener('load', () => {
+            const nav = document.getElementById('navHeader');
+            const home = document.getElementById('homeSection');
+            nav.classList.remove('slide-down');
+            home.classList.remove('slide-up');
+        });
+
+        const form = document.getElementById('appointment-form');
+        const receipt = document.getElementById('receipt');
+
+        const tokenCounters = { anjali: 0, meera: 0, vikram: 0 };
+        let doctorAppointments = JSON.parse(localStorage.getItem('doctorAppointments')) || { anjali: [], meera: [], vikram: [] };
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const doctorId = form.doctor.value;
+            const selectedDate = form.date.value;
+            const selectedSlot = form.slot.value;
+
+            // Initialize doctor's appointment storage
+            if (!doctorAppointments[doctorId]) doctorAppointments[doctorId] = [];
+            
+            // Filter today's appointments for this doctor
+            const todayAppointments = doctorAppointments[doctorId].filter(app => app.date === selectedDate);
+
+            // Check per-day limit (50 tokens)
+            if(todayAppointments.length >= 50) {
+                alert("All tokens completed for today for " + form.doctor.options[form.doctor.selectedIndex].text);
+                return;
+            }
+
+            // Check per-slot limit (10 tokens per slot)
+            const slotAppointments = todayAppointments.filter(app => app.slot === selectedSlot);
+            if(slotAppointments.length >= 10) {
+                alert("Selected slot is full. Please choose another slot.");
+                return;
+            }
+
+            // Assign token number (increment for this slot)
+            const tokenNumber = slotAppointments.length + 1;
+            const receiptNumber = 'R' + Math.floor(100000 + Math.random() * 900000);
+
+            const appointment = {
+                receiptNumber, tokenNumber,
+                name: form.name.value,
+                age: form.age.value,
+                email: form.email.value,
+                phone: '+91 ' + form.phone.value,
+                doctor: form.doctor.options[form.doctor.selectedIndex].text,
+                date: selectedDate,
+                slot: selectedSlot
+            };
+
+            doctorAppointments[doctorId].push(appointment);
+            localStorage.setItem('doctorAppointments', JSON.stringify(doctorAppointments));
+
+            // Show receipt
+            document.getElementById('receipt-number').innerText = receiptNumber;
+            document.getElementById('receipt-token').innerText = tokenNumber;
+            document.getElementById('receipt-name').innerText = form.name.value;
+            document.getElementById('receipt-age').innerText = form.age.value;
+            document.getElementById('receipt-email').innerText = form.email.value;
+            document.getElementById('receipt-phone').innerText = '+91 ' + form.phone.value;
+            document.getElementById('receipt-doctor').innerText = form.doctor.options[form.doctor.selectedIndex].text;
+            document.getElementById('receipt-date').innerText = selectedDate;
+            document.getElementById('receipt-slot').innerText = selectedSlot;
+
+            receipt.classList.add('active');
+            form.reset();
+        });
+
+        function downloadReceipt() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            let text = `Appointment Receipt\n\n`;
+            text += `Receipt No: ${document.getElementById('receipt-number').innerText}\n`;
+            text += `Token No: ${document.getElementById('receipt-token').innerText}\n`;
+            text += `Name: ${document.getElementById('receipt-name').innerText}\n`;
+            text += `Age: ${document.getElementById('receipt-age').innerText}\n`;
+            text += `Email: ${document.getElementById('receipt-email').innerText}\n`;
+            text += `Phone: ${document.getElementById('receipt-phone').innerText}\n`;
+            text += `Doctor: ${document.getElementById('receipt-doctor').innerText}\n`;
+            text += `Date: ${document.getElementById('receipt-date').innerText}\n`;
+            text += `Slot: ${document.getElementById('receipt-slot').innerText}\n`;
+            doc.text(text, 10, 10);
+            doc.save('Appointment_Receipt.pdf');
+        }
+
+        const doctorDetails = {
+            anjali: `
+              <img src="anjalidoctor.jpg" class="w-32 h-32 rounded-full mx-auto mb-4">
+              <h2 class="text-xl font-bold text-red-600">Dr. Anjali Sharma, MS (OBG)</h2>
+              <p class="italic">Obstetrician & Gynecologist – 12+ Years of Experience</p>
+              <p class="mt-2">Dr. Anjali Sharma is a trusted gynecologist specializing in women’s reproductive health, prenatal care, infertility management, and advanced laparoscopic gynecological surgeries. She is dedicated to ensuring safe motherhood and women’s well-being.</p>
+              <ul class="mt-3 text-left">
+                <li><strong>Qualifications:</strong> MBBS (Gandhi Medical College), MS (Obstetrics & Gynecology, JIPMER)</li>
+                <li><strong>Specialties:</strong> High-Risk Pregnancy, Laparoscopic Gynecology, Infertility Treatment</li>
+                <li><strong>Awards:</strong> Best Women’s Health Specialist 2020</li>
+                <li><strong>Consultation Hours:</strong> Mon–Sat, 11 AM – 5 PM</li>
+              </ul>
+            `,
+            meera: `
+              <img src="meeradoctor.jpg" class="w-32 h-32 rounded-full mx-auto mb-4">
+              <h2 class="text-xl font-bold text-red-600">Dr. Meera Patel, MS (OBG), FICOG</h2>
+              <p class="italic">Obstetrician & Gynecologist – 10+ Years of Experience</p>
+              <p class="mt-2">Dr. Meera Patel is an expert in infertility treatments, cosmetic gynecology, and advanced reproductive technologies. She has helped many couples achieve parenthood through modern fertility solutions.</p>
+              <ul class="mt-3 text-left">
+                <li><strong>Qualifications:</strong> MBBS (Osmania Medical College), MS (Obstetrics & Gynecology), FICOG</li>
+                <li><strong>Specialties:</strong> Infertility Treatments, Cosmetic Gynecology, Advanced Women’s Health</li>
+                <li><strong>Awards:</strong> Excellence in Infertility Care 2021</li>
+                <li><strong>Consultation Hours:</strong> Mon–Fri, 9 AM – 3 PM</li>
+              </ul>
+            `,
+            vikram: `
+              <img src="vikramdoctor.jpg" class="w-32 h-32 rounded-full mx-auto mb-4">
+              <h2 class="text-xl font-bold text-red-600">Dr. Vikram Rao, MD (OBG)</h2>
+              <p class="italic">Obstetrician & Gynecologist – 15+ Years of Experience</p>
+              <p class="mt-2">Dr. Vikram Rao is a leading gynecologist with expertise in managing high-risk pregnancies, minimally invasive surgeries, and women’s hormonal health. He is known for his patient-centered approach and surgical excellence.</p>
+              <ul class="mt-3 text-left">
+                <li><strong>Qualifications:</strong> MBBS (Kasturba Medical College), MD (Obstetrics & Gynecology, AIIMS Delhi)</li>
+                <li><strong>Specialties:</strong> High-Risk Pregnancy, Minimally Invasive Surgery, Women’s Hormonal Health</li>
+                <li><strong>Awards:</strong> Best Gynecologist Award 2019</li>
+                <li><strong>Consultation Hours:</strong> Mon–Fri, 10 AM – 4 PM</li>
+              </ul>
+            `
+        };
+
+        function openDoctorModal(doctorId) {
+            document.getElementById('doctor-content').innerHTML = doctorDetails[doctorId];
+            document.getElementById('doctor-modal').classList.remove('hidden');
+        }
+
+        function closeDoctorModal() {
+            document.getElementById('doctor-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

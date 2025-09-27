@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Panel - Bhavani Hospital</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+body { font-family: 'Poppins', sans-serif; background: #f0f4f8; min-height: 100vh; display: flex; flex-direction: column; margin: 0; }
+header { background: linear-gradient(90deg, #3b82f6, #9333ea); color: #fff; padding: 1.5rem 1rem; text-align: center; border-radius: 0 0 15px 15px; }
+header h1 { font-size: 2rem; font-weight: bold; margin: 0; }
+header h2 { font-size: 1rem; margin: 0.2rem 0 0 0; }
+#appointments-container { max-width: 95%; margin: 1.5rem auto; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+th, td { padding: 0.8rem 0.5rem; text-align: center; font-size: 0.9rem; border-bottom: 1px solid #e5e7eb; }
+th { background: #3b82f6; color: #fff; font-weight: 600; position: sticky; top: 0; }
+tr:hover { background: #f0f4ff; }
+#logout-btn { color: #fff; font-weight: bold; padding: 0.6rem 1.5rem; border-radius: 50px; cursor: pointer; margin: 1rem auto; display: block; transition: all 0.3s; font-size: 0.95rem; background: linear-gradient(90deg, #ef4444, #b91c1c);}
+#logout-btn:hover { background: linear-gradient(90deg, #b91c1c, #ef4444); transform: scale(1.05); }
+#doctor-login-form { max-width: 380px; margin: 3rem auto; background: #fff; padding: 1.8rem; border-radius: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+#doctor-login-form h2 { text-align: center; font-size: 1.5rem; margin-bottom: 0.8rem; }
+#doctor-login-form input, #doctor-login-form button { width: 100%; padding: 0.7rem 1rem; margin-bottom: 0.8rem; border-radius: 10px; border: 1px solid #d1d5db; font-size: 0.95rem; }
+#doctor-login-form button { background: linear-gradient(90deg, #3b82f6, #9333ea); color: #fff; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+#doctor-login-form button:hover { background: linear-gradient(90deg, #9333ea, #3b82f6); transform: scale(1.03); }
+@media (max-width: 640px) { th, td { font-size: 0.75rem; padding: 0.5rem 0.3rem; } }
+</style>
+</head>
+<body>
+<header>
+    <h1>Doctor Dashboard</h1>
+    <h2>Welcome, <span id="doctor-dashboard-name"></span></h2>
+</header>
+
+<div id="appointments-container"></div>
+<button id="logout-btn">Logout</button>
+
+<form id="doctor-login-form">
+    <h2>Doctor Login</h2>
+    <input type="text" id="doctor-name" name="doctor-name" placeholder="Doctor Name" required>
+    <input type="password" id="doctor-password" name="doctor-password" placeholder="Password" required>
+    <label for="select-date">Select Date to View Appointments:</label>
+    <input type="date" id="select-date" required>
+    <button type="submit">Login & View</button>
+</form>
+
+
+
+
+
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const doctorLoginForm = document.getElementById('doctor-login-form');
+const doctorDashboardName = document.getElementById('doctor-dashboard-name');
+const appointmentsContainer = document.getElementById('appointments-container');
+const logoutBtn = document.getElementById('logout-btn');
+const selectDate = document.getElementById('select-date');
+
+// Create Export button dynamically
+const exportBtn = document.createElement('button');
+exportBtn.id = 'export-excel-btn';
+exportBtn.innerText = 'Export Done Appointments to Excel';
+exportBtn.style.cssText = 'background:#3b82f6;color:#fff;padding:8px 16px;border-radius:8px;margin:10px auto;display:block;cursor:pointer;';
+appointmentsContainer.after(exportBtn);
+
+logoutBtn.style.display = 'none';
+appointmentsContainer.style.display = 'none';
+exportBtn.style.display = 'none';
+
+const doctorsCredentials = {
+    "Dr. Anjali Sharma": "anjali123",
+    "Dr. Meera Patel": "meera123",
+    "Dr. Vikram Rao": "vikram123"
+};
+
+let loggedInDoctor = null;
+let selectedDate = null;
+let allAppointments = JSON.parse(localStorage.getItem('doctorAppointments')) || {anjali: [], meera: [], vikram: []};
+let doneAppointments = JSON.parse(localStorage.getItem('doneAppointments')) || {anjali: {}, meera: {}, vikram: {}};
+let alertedAppointments = [];
+
+// -------------------- Persistent Login Check --------------------
+const storedDoctor = localStorage.getItem('loggedInDoctor');
+const storedDate = localStorage.getItem('selectedDate');
+
+if(storedDoctor && storedDate){
+    loggedInDoctor = storedDoctor;
+    selectedDate = storedDate;
+    doctorDashboardName.innerText = loggedInDoctor;
+    doctorLoginForm.style.display = 'none';
+    logoutBtn.style.display = 'block';
+    appointmentsContainer.style.display = 'block';
+    exportBtn.style.display = 'block';
+    showAppointments();
+    setInterval(checkNewAppointments, 2000);
+}
+
+// -------------------- LOGIN --------------------
+doctorLoginForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const name = doctorLoginForm['doctor-name'].value;
+    const password = doctorLoginForm['doctor-password'].value;
+    const date = selectDate.value;
+    if (!date) { alert("Please select a date!"); return; }
+
+    if (doctorsCredentials[name] && doctorsCredentials[name] === password) {
+        loggedInDoctor = name;
+        selectedDate = date;
+
+        localStorage.setItem('loggedInDoctor', loggedInDoctor);
+        localStorage.setItem('selectedDate', selectedDate);
+
+        doctorDashboardName.innerText = name;
+        doctorLoginForm.style.display = 'none';
+        logoutBtn.style.display = 'block';
+        appointmentsContainer.style.display = 'block';
+        exportBtn.style.display = 'block';
+
+        showAppointments();
+        setInterval(checkNewAppointments, 2000);
+    } else {
+        alert("Invalid name or password!");
+    }
+});
+
+// -------------------- LOGOUT --------------------
+logoutBtn.addEventListener('click', function() {
+    appointmentsContainer.style.display = 'none';
+    logoutBtn.style.display = 'none';
+    exportBtn.style.display = 'none';
+    doctorDashboardName.innerText = '';
+    doctorLoginForm.style.display = 'block';
+    loggedInDoctor = null;
+    selectedDate = null;
+    alertedAppointments = [];
+
+    localStorage.removeItem('loggedInDoctor');
+    localStorage.removeItem('selectedDate');
+});
+
+// -------------------- SHOW APPOINTMENTS --------------------
+function showAppointments() {
+    if(!loggedInDoctor || !selectedDate) return;
+    const doctorIdMap = { "Dr. Anjali Sharma": "anjali", "Dr. Meera Patel": "meera", "Dr. Vikram Rao": "vikram" };
+    const doctorId = doctorIdMap[loggedInDoctor];
+    const appointmentsAll = allAppointments[doctorId] || [];
+    const doneList = doneAppointments[doctorId]?.[selectedDate] || [];
+
+    const appointments = appointmentsAll
+        .filter(app => app.date === selectedDate)
+        .filter(app => !doneList.some(d => d.receiptNumber === app.receiptNumber));
+
+    if (appointments.length === 0) {
+        appointmentsContainer.innerHTML = `<p class="text-center mt-2 font-semibold">No appointments for ${selectedDate}.</p>`;
+        return;
+    }
+
+    let table = `<table>
+        <thead>
+            <tr>
+                <th>Receipt No</th>
+                <th>Token</th>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Date</th>
+                <th>Slot</th>
+                <th>Done</th>
+            </tr>
+        </thead>
+        <tbody>`;
+
+    appointments.forEach((app, index) => {
+        table += `<tr>
+            <td>${app.receiptNumber}</td>
+            <td>${app.tokenNumber}</td>
+            <td>${app.name}</td>
+            <td>${app.age}</td>
+            <td>${app.email}</td>
+            <td>${app.phone}</td>
+            <td>${app.date}</td>
+            <td>${app.slot}</td>
+            <td><button class="done-btn" data-index="${index}" style="background:#10b981;color:#fff;padding:4px 8px;border-radius:6px;">Done</button></td>
+        </tr>`;
+    });
+
+    table += `</tbody></table>`;
+    appointmentsContainer.innerHTML = table;
+
+    document.querySelectorAll('.done-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const idx = this.getAttribute('data-index');
+            markDone(idx);
+        });
+    });
+}
+
+// -------------------- MARK DONE --------------------
+function markDone(idx) {
+    const doctorIdMap = { "Dr. Anjali Sharma": "anjali", "Dr. Meera Patel": "meera", "Dr. Vikram Rao": "vikram" };
+    const doctorId = doctorIdMap[loggedInDoctor];
+    const appointmentsAll = allAppointments[doctorId] || [];
+    const doneList = doneAppointments[doctorId]?.[selectedDate] || [];
+    const appointments = appointmentsAll
+        .filter(app => app.date === selectedDate)
+        .filter(app => !doneList.some(d => d.receiptNumber === app.receiptNumber));
+
+    const doneApp = appointments[idx];
+
+    if(!doneAppointments[doctorId]) doneAppointments[doctorId] = {};
+    if(!doneAppointments[doctorId][selectedDate]) doneAppointments[doctorId][selectedDate] = [];
+    doneAppointments[doctorId][selectedDate].push(doneApp);
+    localStorage.setItem('doneAppointments', JSON.stringify(doneAppointments));
+
+    alertedAppointments = alertedAppointments.filter(r => r !== doneApp.receiptNumber);
+
+    showAppointments();
+
+    // -------- Send to Google Sheets --------
+    fetch("https://script.google.com/macros/s/AKfycbzPs-cv6rL7_CcwCdKjdgsvlhiMv4GWZgtFJBjB0nlQqHik2mVD1-F-R--HrftC1zw5cw/exec", {
+        method: 'POST',
+        body: JSON.stringify({
+            doctor: loggedInDoctor,
+            date: selectedDate,
+            appointment: {
+                ...doneApp,
+                phone: "'" + doneApp.phone // prevent phone #ERROR
+            }
+        })
+    })
+    .then(res => res.json())
+    .then(data => console.log('Saved to Google Sheets:', data.status))
+    .catch(err => console.error('Error saving to Google Sheets:', err));
+}
+
+// -------------------- CHECK NEW APPOINTMENTS --------------------
+function checkNewAppointments() {
+    if(!loggedInDoctor || !selectedDate) return;
+    const doctorIdMap = { "Dr. Anjali Sharma": "anjali", "Dr. Meera Patel": "meera", "Dr. Vikram Rao": "vikram" };
+    const doctorId = doctorIdMap[loggedInDoctor];
+
+    const appointmentsAllFromStorage = JSON.parse(localStorage.getItem('doctorAppointments')) || {anjali: [], meera: [], vikram: []};
+    allAppointments[doctorId] = appointmentsAllFromStorage[doctorId];
+
+    const doneList = doneAppointments[doctorId]?.[selectedDate] || [];
+    const appointments = allAppointments[doctorId]
+        .filter(app => app.date === selectedDate)
+        .filter(app => !doneList.some(d => d.receiptNumber === app.receiptNumber));
+
+    appointments.forEach(app => {
+        if(!alertedAppointments.includes(app.receiptNumber)){
+            alert(`New Appointment Booked: ${app.name} at ${app.slot}`);
+            alertedAppointments.push(app.receiptNumber);
+            showAppointments();
+        }
+    });
+}
+
+// -------------------- EXPORT DONE APPOINTMENTS TO EXCEL --------------------
+exportBtn.addEventListener('click', function() {
+    if(!loggedInDoctor || !selectedDate) return;
+    const doctorIdMap = { "Dr. Anjali Sharma": "anjali", "Dr. Meera Patel": "meera", "Dr. Vikram Rao": "vikram" };
+    const doctorId = doctorIdMap[loggedInDoctor];
+    const doneList = doneAppointments[doctorId]?.[selectedDate] || [];
+
+    if(doneList.length === 0){
+        alert("No done appointments for this date to export!");
+        return;
+    }
+
+    const worksheetData = doneList.map(app => ({
+        "Receipt No": app.receiptNumber,
+        "Token": app.tokenNumber,
+        "Name": app.name,
+        "Age": app.age,
+        "Email": app.email,
+        "Phone": app.phone,
+        "Date": app.date,
+        "Slot": app.slot
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(worksheetData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Done Appointments");
+
+    const fileName = `${loggedInDoctor.replace(/\s+/g,'_')}_${selectedDate}.xlsx`;
+    XLSX.writeFile(workbook, fileName);
+
+    alert("Done appointments exported to Excel!");
+});
+</script>
+</body>
+
+
+</body>
+</html>
